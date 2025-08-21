@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Go Traps</title>
+    
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <style>
+        /* বেসিক স্টাইল এবং ফন্ট */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+        :root {
+            --bg-color: #12121c;
+            --primary-card-color: #1c1c2b;
+            --primary-accent-color: #fdd835; /* উজ্জ্বল হলুদ */
+            --glow-color: rgba(253, 216, 53, 0.5);
+            --text-color: #ffffff;
+            --secondary-text-color: #a9a9b3;
+            --red-gradient: linear-gradient(90deg, #ff4757, #e84393);
+            --yellow-gradient: linear-gradient(90deg, #fbc531, #f9a825);
+            --cyan-gradient: linear-gradient(90deg, #00d2d3, #0abde3);
+            --pink-gradient: linear-gradient(90deg, #ff7979, #ff9f43);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* মূল অ্যাপ কন্টেইনার */
+        .app-container {
+            background-color: var(--primary-card-color);
+            border-radius: 25px;
+            padding: 25px;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* হেডার */
+        header h1 {
+            color: var(--primary-accent-color);
+            font-size: 2.5rem;
+            margin: 0;
+            font-weight: 700;
+            text-shadow: 0 0 10px var(--glow-color);
+        }
+
+        .team-name {
+            background-color: #3b3b58;
+            color: var(--primary-accent-color);
+            padding: 5px 15px;
+            border-radius: 15px;
+            display: inline-block;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        /* ইউজার এবং স্ট্যাটাস */
+        .welcome-text {
+            font-size: 1.1rem;
+            margin-top: 20px;
+            color: var(--secondary-text-color);
+        }
+
+        .stats {
+            margin: 15px 0;
+        }
+
+        .stats p {
+            margin: 5px 0;
+            font-size: 1rem;
+        }
+
+        .stats span {
+            color: var(--primary-accent-color);
+            font-weight: 600;
+        }
+
+        /* প্রোগ্রেস সার্কেল */
+        .progress-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 25px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: conic-gradient(var(--primary-accent-color) 0deg, #3b3b58 0deg);
+            box-shadow: 0 0 20px var(--glow-color), inset 0 0 20px rgba(0, 0, 0, 0.5);
+            transition: background 0.5s ease;
+        }
+
+        .progress-circle span {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        /* বাটন */
+        .actions {
+            margin-top: 20px;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            margin: 12px 0;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-refer { background: var(--red-gradient); }
+        .btn-watch { background: var(--yellow-gradient); }
+        .btn-auto { background: var(--cyan-gradient); }
+        .btn-stop, .btn-withdraw { background: var(--pink-gradient); }
+        .btn-join { background: linear-gradient(90deg, #8e44ad, #9b59b6); }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <h1>GO TRAPS</h1>
+            <div class="team-name">Team Tonmoy</div>
+        </header>
+        
+        <main>
+            <p class="welcome-text">Welcome, <span id="username">@user</span></p>
+            
+            <div class="stats">
+                <p>Watched Ads: <span id="watched-ads">3955</span></p>
+                <p>Earned Points: <span id="earned-points">1032.50</span></p>
+            </div>
+            
+            <div class="progress-circle" id="progress-circle">
+                <span id="progress-text">0%</span>
+            </div>
+            
+            <div class="actions">
+                <button class="btn btn-refer">Refer Friend (Copy Link)</button>
+                <button class="btn btn-watch">Watch Ad</button>
+                <button class="btn btn-auto">Auto Show Ads</button>
+                <button class="btn btn-stop">Stop Auto Ads</button>
+                <button class="btn btn-join">Join Telegram Bonus 50</button>
+                <button class="btn btn-withdraw">Withdraw</button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- অ্যাপের কার্যকারিতা (JavaScript) ---
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // প্রয়োজনীয় DOM উপাদানগুলো ধরা
+            const watchedAdsElem = document.getElementById('watched-ads');
+            const earnedPointsElem = document.getElementById('earned-points');
+            const usernameElem = document.getElementById('username');
+            
+            // ডেমো ডেটা
+            let adsWatched = 3955;
+            let earnedPoints = 1032.50;
+            let autoAdInterval;
+
+            // টেলিগ্রাম থেকে ইউজারনেম পাওয়ার চেষ্টা
+            try {
+                const tg = window.Telegram.WebApp;
+                tg.ready();
+                const user = tg.initDataUnsafe?.user;
+                if (user && user.username) {
+                    usernameElem.innerText = `@${user.username}`;
+                } else {
+                    usernameElem.innerText = '@telegram_user';
+                }
+                // অ্যাপের থিম টেলিগ্রামের থিমের সাথে মেলানো
+                document.body.style.backgroundColor = tg.themeParams.bg_color || '#12121c';
+            } catch (error) {
+                console.warn("Telegram Web App script not found or failed. Running in browser mode.");
+                usernameElem.innerText = '@browser_user';
+            }
+            
+            // বিভিন্ন বাটনের জন্য Event Listener যোগ করা
+            
+            // 1. Watch Ad বাটন
+            document.querySelector('.btn-watch').addEventListener('click', () => {
+                alert("Monetag ad would be shown here! 📺\n(This is a demo)");
+                
+                // ডেমো পয়েন্ট যোগ করা
+                adsWatched++;
+                earnedPoints += 0.25; // প্রতি অ্যাডে ০.২৫ পয়েন্ট
+                
+                watchedAdsElem.innerText = adsWatched;
+                earnedPointsElem.innerText = earnedPoints.toFixed(2);
+                
+                // এখানে Monetag-এর বিজ্ঞাপন দেখানোর কোড যুক্ত হবে
+            });
+            
+            // 2. Refer Friend বাটন
+            document.querySelector('.btn-refer').addEventListener('click', () => {
+                const referralLink = "https://t.me/your_bot_username?start=ref12345";
+                
+                // ক্লিপবোর্ডে কপি করার চেষ্টা
+                navigator.clipboard.writeText(referralLink).then(() => {
+                    alert(`Referral link copied!\n${referralLink}`);
+                }).catch(err => {
+                    alert('Could not copy link.');
+                });
+            });
+
+            // 3. Auto Show Ads বাটন
+            document.querySelector('.btn-auto').addEventListener('click', () => {
+                if(autoAdInterval) {
+                    alert("Auto ads are already running! 🤖");
+                    return;
+                }
+                alert("Auto ads started. An ad will be simulated every 5 seconds.");
+                autoAdInterval = setInterval(() => {
+                    document.querySelector('.btn-watch').click();
+                }, 5000); // প্রতি ৫ সেকেন্ডে একটি ডেমো অ্যাড দেখাবে
+            });
+
+            // 4. Stop Auto Ads বাটন
+            document.querySelector('.btn-stop').addEventListener('click', () => {
+                if (autoAdInterval) {
+                    clearInterval(autoAdInterval);
+                    autoAdInterval = null;
+                    alert("Auto ads stopped. 🛑");
+                } else {
+                    alert("Auto ads are not running.");
+                }
+            });
+
+            // 5. Join Telegram বাটন
+            document.querySelector('.btn-join').addEventListener('click', () => {
+                alert("You will be redirected to the Telegram channel. After joining, you will get 50 bonus points!");
+                // window.Telegram.WebApp.openTelegramLink("https://t.me/your_channel_name");
+            });
+
+            // 6. Withdraw বাটন
+            document.querySelector('.btn-withdraw').addEventListener('click', () => {
+                const amount = prompt("Enter amount to withdraw:");
+                if (amount === null || amount.trim() === "") {
+                    return; // ইউজার ক্যানসেল করলে কিছু হবে না
+                }
+
+                const bkashNumber = prompt("Enter your bKash number:");
+                if (bkashNumber === null || bkashNumber.trim() === "") {
+                    return;
+                }
+                
+                alert(`Withdrawal request sent!\n\nAmount: ${amount}\nbKash Number: ${bkashNumber}\n\n(This is a demo. No real request was sent.)`);
+
+                // এখানে ব্যাকএন্ডে রিকোয়েস্ট পাঠানোর কোড থাকবে
+            });
+        });
+    </script>
+
+</body>
+</html>
